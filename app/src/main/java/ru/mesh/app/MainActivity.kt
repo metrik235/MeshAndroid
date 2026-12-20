@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -133,7 +134,7 @@ private fun MeshApp() {
                                     "Расписание" -> "Открой официальный дневник, чтобы увидеть актуальные уроки."
                                     "Оценки" -> "Проверяй результаты в своём личном кабинете МЭШ."
                                     "Задания" -> "Смотри домашнюю работу и сроки выполнения на портале."
-                                    else -> "Подключи официальный аккаунт МЭШ безопасным способом."
+                                    else -> "Подключение аккаунта пока не завершено."
                                 },
                                 color = Color(0xFFDCE6FF), fontSize = 14.sp, lineHeight = 20.sp
                             )
@@ -146,7 +147,7 @@ private fun MeshApp() {
                                 ) {
                                     Icon(Icons.Default.Login, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Войти через МЭШ", fontWeight = FontWeight.Bold)
+                                    Text("Открыть вход МЭШ", fontWeight = FontWeight.Bold)
                                     Spacer(Modifier.width(4.dp))
                                     Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.size(16.dp))
                                 }
@@ -179,14 +180,14 @@ private fun MeshApp() {
                         item {
                             QuickCard("Домашние задания", "Что нужно выполнить", Icons.Default.MenuBook, Modifier.fillMaxWidth()) { selected = "Задания" }
                         }
-                        item { InfoCard("Начни с подключения", "Войди на официальном сайте МЭШ. Приложение откроет защищённую страницу в браузере.") }
+                        item { InfoCard("Начни с подключения", "Войди на официальном сайте МЭШ. Страница откроется в безопасной вкладке браузера.") }
                     }
                     "Расписание" -> item { InfoCard("Актуальное расписание", "Данные расписания пока не загружаются напрямую в приложение. Открой официальный портал МЭШ, чтобы посмотреть уроки и изменения.") }
                     "Оценки" -> item { InfoCard("Твои оценки", "Для просмотра актуальных оценок перейди в личный кабинет МЭШ.") }
                     "Задания" -> item { InfoCard("Домашняя работа", "Список заданий и сроки выполнения доступны в официальном дневнике МЭШ.") }
                     else -> {
                         item {
-                            InfoCard("Вход через официальный портал", "Нажми кнопку выше. Авторизация проходит на school.mos.ru — приложение не просит вводить пароль и не сохраняет его.")
+                            InfoCard("Аккаунт не подключён", "Портал МЭШ открывается отдельно. Приложение пока не получает подтверждение входа или токен, поэтому не может показать статус авторизации.")
                         }
                         item {
                             OutlinedButton(
@@ -196,7 +197,7 @@ private fun MeshApp() {
                             ) {
                                 Icon(Icons.Default.OpenInNew, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Открыть school.mos.ru")
+                                Text("Открыть официальный портал")
                             }
                         }
                     }
@@ -204,7 +205,7 @@ private fun MeshApp() {
 
                 item {
                     Text(
-                        "Безопасность: вход выполняется на официальном сайте МЭШ. Сейчас приложение не получает токен авторизации и не синхронизирует школьные данные автоматически.",
+                        "Безопасность: пароль вводится только на официальном сайте МЭШ. Приложение не запрашивает и не сохраняет пароль. Автоматическая синхронизация пока недоступна.",
                         color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                     )
                 }
@@ -214,8 +215,15 @@ private fun MeshApp() {
 }
 
 private fun openMesh(context: android.content.Context) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://school.mos.ru/"))
-    context.startActivity(intent)
+    val uri = Uri.parse("https://school.mos.ru/")
+    try {
+        CustomTabsIntent.Builder()
+            .setShowTitle(true)
+            .build()
+            .launchUrl(context, uri)
+    } catch (_: Exception) {
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+    }
 }
 
 @Composable
