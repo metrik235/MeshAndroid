@@ -17,3 +17,7 @@ Android-приложение на Kotlin и Jetpack Compose с разделам�
 ## Сборка
 
 Проект рассчитан на Android Studio и Gradle. Для сборки APK используется GitHub Actions workflow из каталога `.github/workflows`.
+
+## Проверка сборки
+
+Каждый push в ветку `main` запускает GitHub Actions для сборки debug APK.
