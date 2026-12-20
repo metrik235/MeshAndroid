@@ -33,9 +33,45 @@ private val Muted = Color(0xFF7C879B)
 private val White = Color.White
 
 class MainActivity : ComponentActivity() {
+    private lateinit var meshOAuth: MeshOAuthClient
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        meshOAuth = MeshOAuthClient(this)
         setContent { MeshApp() }
+    }
+
+    fun startMeshOAuth() {
+        val authorizationIntent = meshOAuth.createAuthorizationIntent()
+        if (authorizationIntent == null) {
+            openOfficialMeshPortal(this)
+            Toast.makeText(this, "OAuth СУДИР ещё не настроен: нужны выданные параметры приложения", Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivityForResult(authorizationIntent, MESH_AUTH_REQUEST)
+    }
+
+    @Deprecated("AppAuth result is handled through the activity result callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != MESH_AUTH_REQUEST) return
+        if (data == null) {
+            Toast.makeText(this, "Вход отменён", Toast.LENGTH_SHORT).show()
+            return
+        }
+        meshOAuth.handleAuthorizationResult(data) { success, message ->
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (success) "Вход выполнен. Токен сохранён защищённо." else (message ?: "Не удалось завершить вход"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    companion object {
+        private const val MESH_AUTH_REQUEST = 4107
     }
 }
 
@@ -225,6 +261,14 @@ private fun OriginalMeshApp(onSwitch: () -> Unit) {
 }
 
 private fun openMesh(context: android.content.Context) {
+    if (context is MainActivity) {
+        context.startMeshOAuth()
+    } else {
+        openOfficialMeshPortal(context)
+    }
+}
+
+private fun openOfficialMeshPortal(context: android.content.Context) {
     val uri = Uri.parse("https://school.mos.ru/v3/auth/sudir/login")
     try {
         CustomTabsIntent.Builder()
