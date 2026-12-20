@@ -5,24 +5,31 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Paper = Color(0xFFF5F5F5)
-private val Ink = Color(0xFF171717)
-private val Muted = Color(0xFF777777)
+private val Canvas = Color(0xFFF4F6FB)
+private val Navy = Color(0xFF17264A)
+private val Blue = Color(0xFF356AE6)
+private val Sky = Color(0xFFE7EEFF)
+private val Ink = Color(0xFF202A3D)
+private val Muted = Color(0xFF7C879B)
+private val White = Color.White
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,27 +42,46 @@ class MainActivity : ComponentActivity() {
 private fun MeshApp() {
     var selected by remember { mutableStateOf("Главная") }
     val context = LocalContext.current
-    MaterialTheme(colorScheme = lightColorScheme(
-        primary = Ink, background = Paper, surface = Color.White,
-        onPrimary = Color.White, onBackground = Ink, onSurface = Ink
-    )) {
+
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Blue,
+            secondary = Navy,
+            background = Canvas,
+            surface = White,
+            onPrimary = White,
+            onBackground = Ink,
+            onSurface = Ink
+        )
+    ) {
         Scaffold(
-            containerColor = Paper,
+            containerColor = Canvas,
             bottomBar = {
-                NavigationBar(containerColor = Color.White) {
+                NavigationBar(
+                    containerColor = White,
+                    contentColor = Muted,
+                    tonalElevation = 8.dp
+                ) {
                     val tabs = listOf(
-                        "Главная" to Icons.Default.Home,
-                        "Расписание" to Icons.Default.CalendarMonth,
-                        "Оценки" to Icons.Default.Grade,
-                        "Задания" to Icons.Default.CheckCircle,
-                        "Профиль" to Icons.Default.Person
+                        Triple("Главная", Icons.Default.Home, "Главная"),
+                        Triple("Расписание", Icons.Default.CalendarMonth, "Расписание"),
+                        Triple("Оценки", Icons.Default.Grade, "Оценки"),
+                        Triple("Задания", Icons.Default.Assignment, "Задания"),
+                        Triple("Профиль", Icons.Default.Person, "Профиль")
                     )
-                    tabs.forEach { (name, icon) ->
+                    tabs.forEach { (label, icon, key) ->
                         NavigationBarItem(
-                            selected = selected == name,
-                            onClick = { selected = name },
-                            icon = { Icon(icon, contentDescription = name) },
-                            label = { Text(name, fontSize = 10.sp) }
+                            selected = selected == key,
+                            onClick = { selected = key },
+                            icon = { Icon(icon, contentDescription = label) },
+                            label = { Text(label, fontSize = 10.sp, fontWeight = FontWeight.Medium) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Blue,
+                                selectedTextColor = Blue,
+                                indicatorColor = Sky,
+                                unselectedIconColor = Muted,
+                                unselectedTextColor = Muted
+                            )
                         )
                     }
                 }
@@ -63,45 +89,154 @@ private fun MeshApp() {
         ) { padding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("МэШ", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                            Text("Московская электронная школа", color = Muted, fontSize = 13.sp)
+                            Text("МЭШ", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("ТВОЯ УЧЁБА · В ОДНОМ МЕСТЕ", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         }
-                        Icon(Icons.Default.AccountCircle, null, modifier = Modifier.size(36.dp))
+                        Box(
+                            modifier = Modifier.size(44.dp).background(White, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.NotificationsNone, contentDescription = "Уведомления", tint = Navy)
+                        }
                     }
                 }
-                item { Text(selected, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+
+                item {
+                    Box(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                Brush.linearGradient(listOf(Navy, Color(0xFF304F91), Blue)),
+                                RoundedCornerShape(26.dp)
+                            )
+                            .padding(22.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                when (selected) {
+                                    "Главная" -> "Привет! 👋"
+                                    "Расписание" -> "Твой учебный день"
+                                    "Оценки" -> "Успехи в учёбе"
+                                    "Задания" -> "Всё под контролем"
+                                    else -> "Твой профиль"
+                                },
+                                color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                when (selected) {
+                                    "Главная" -> "Планируй дела и следи за учёбой без лишней суеты."
+                                    "Расписание" -> "Открой официальный дневник, чтобы увидеть актуальные уроки."
+                                    "Оценки" -> "Проверяй результаты в своём личном кабинете МЭШ."
+                                    "Задания" -> "Смотри домашнюю работу и сроки выполнения на портале."
+                                    else -> "Подключи официальный аккаунт МЭШ безопасным способом."
+                                },
+                                color = Color(0xFFDCE6FF), fontSize = 14.sp, lineHeight = 20.sp
+                            )
+                            if (selected == "Главная" || selected == "Профиль") {
+                                Button(
+                                    onClick = { openMesh(context) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = Navy),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp)
+                                ) {
+                                    Icon(Icons.Default.Login, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Войти через МЭШ", fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Text(
+                        when (selected) {
+                            "Главная" -> "Быстрый доступ"
+                            "Расписание" -> "Расписание"
+                            "Оценки" -> "Оценки"
+                            "Задания" -> "Домашние задания"
+                            else -> "Аккаунт"
+                        },
+                        color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold
+                    )
+                }
+
                 when (selected) {
                     "Главная" -> {
-                        item { InfoCard("Добро пожаловать!", "Твои школьные дела — в одном месте.") }
-                        item { InfoCard("Сегодня", "Открой официальный портал, чтобы посмотреть актуальные школьные данные.") }
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                QuickCard("Расписание", "Уроки и звонки", Icons.Default.CalendarMonth, Modifier.weight(1f)) { selected = "Расписание" }
+                                QuickCard("Оценки", "Твои результаты", Icons.Default.Grade, Modifier.weight(1f)) { selected = "Оценки" }
+                            }
+                        }
+                        item {
+                            QuickCard("Домашние задания", "Что нужно выполнить", Icons.Default.MenuBook, Modifier.fillMaxWidth()) { selected = "Задания" }
+                        }
+                        item { InfoCard("Начни с подключения", "Войди на официальном сайте МЭШ. Приложение откроет защищённую страницу в браузере.") }
                     }
-                    "Расписание" -> item { InfoCard("Расписание", "Актуальное расписание доступно в официальном портале МЭШ.") }
-                    "Оценки" -> item { InfoCard("Оценки", "Актуальные оценки доступны в официальном портале МЭШ.") }
-                    "Задания" -> item { InfoCard("Домашние задания", "Проверь задания и сроки выполнения на официальном портале.") }
-                    else -> item { InfoCard("Профиль", "Данные профиля доступны после входа на официальный портал МЭШ.") }
-                }
-                item {
-                    Button(
-                        onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://school.mos.ru/"))) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Ink)
-                    ) {
-                        Icon(Icons.Default.OpenInNew, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Открыть официальный портал МЭШ")
+                    "Расписание" -> item { InfoCard("Актуальное расписание", "Данные расписания пока не загружаются напрямую в приложение. Открой официальный портал МЭШ, чтобы посмотреть уроки и изменения.") }
+                    "Оценки" -> item { InfoCard("Твои оценки", "Для просмотра актуальных оценок перейди в личный кабинет МЭШ.") }
+                    "Задания" -> item { InfoCard("Домашняя работа", "Список заданий и сроки выполнения доступны в официальном дневнике МЭШ.") }
+                    else -> {
+                        item {
+                            InfoCard("Вход через официальный портал", "Нажми кнопку выше. Авторизация проходит на school.mos.ru — приложение не просит вводить пароль и не сохраняет его.")
+                        }
+                        item {
+                            OutlinedButton(
+                                onClick = { openMesh(context) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Icon(Icons.Default.OpenInNew, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Открыть school.mos.ru")
+                            }
+                        }
                     }
                 }
+
                 item {
-                    Text("Приложение не запрашивает пароль и не получает школьные данные самостоятельно.",
-                        color = Muted, fontSize = 12.sp)
+                    Text(
+                        "Безопасность: вход выполняется на официальном сайте МЭШ. Сейчас приложение не получает токен авторизации и не синхронизирует школьные данные автоматически.",
+                        color = Muted, fontSize = 11.sp, lineHeight = 16.sp
+                    )
                 }
+            }
+        }
+    }
+}
+
+private fun openMesh(context: android.content.Context) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://school.mos.ru/"))
+    context.startActivity(intent)
+}
+
+@Composable
+private fun QuickCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).background(Sky, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Blue)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(subtitle, color = Muted, fontSize = 11.sp)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Blue)
             }
         }
     }
@@ -111,12 +246,18 @@ private fun MeshApp() {
 private fun InfoCard(title: String, description: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(description, color = Muted, fontSize = 14.sp)
+        Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(38.dp).background(Sky, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.School, contentDescription = null, tint = Blue)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(description, color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+            }
         }
     }
 }
