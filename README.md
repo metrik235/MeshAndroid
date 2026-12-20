@@ -12,7 +12,7 @@ Android-приложение на Kotlin и Jetpack Compose с разделам�
 
 ## Следующий этап OAuth
 
-Для полноценной интеграции владелец сервиса должен предоставить официальные параметры OAuth/OIDC для стороннего Android-клиента: issuer или authorization/token endpoints, зарегистрированный client ID, разрешённый redirect URI и поддерживаемые scopes. После этого можно подключить Authorization Code + PKCE через AppAuth. Секреты и пароли пользователей не должны встраиваться в APK.
+Для полноценной интеграции владелец сервиса должен предоставить официальные параметры OAuth/OIDC для стороннего Android-клиента: issuer или authorization/token endpoints, зарегистрированный client ID, разрешённый redirect URI и поддерживаемые scopes. После этого можно подключить Authorization Code + PKCE через AppAuth. В проекте уже добавлены AppAuth и схема возврата `ru.mesh.app:/oauth2redirect`; схема Android настраивается через `appAuthRedirectScheme`. Это только инфраструктура callback, а не готовая авторизация: без официального client ID, endpoints и согласованного redirect URI вход не запускается. Секреты и пароли пользователей не должны встраиваться в APK.
 
 ## Сборка
 
