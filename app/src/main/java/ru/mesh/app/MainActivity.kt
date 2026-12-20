@@ -215,7 +215,7 @@ private fun MeshApp() {
 }
 
 private fun openMesh(context: android.content.Context) {
-    val uri = Uri.parse("https://school.mos.ru/")
+    val uri = Uri.parse("https://school.mos.ru/v3/auth/sudir/login")
     try {
         CustomTabsIntent.Builder()
             .setShowTitle(true)
