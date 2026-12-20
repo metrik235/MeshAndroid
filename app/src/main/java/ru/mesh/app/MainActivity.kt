@@ -3,6 +3,7 @@ package ru.mesh.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.browser.customtabs.CustomTabsIntent
@@ -68,6 +69,11 @@ class MainActivity : ComponentActivity() {
                 ).show()
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (::meshOAuth.isInitialized) meshOAuth.dispose()
+        super.onDestroy()
     }
 
     companion object {
